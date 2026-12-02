@@ -16,6 +16,7 @@ import mongoose from "mongoose";
 import { z } from "zod";
 import User from "../models/User";
 import AuditLog from "../models/AuditLog";
+import { logAudit } from "./audit";
 import { estadoAcceso, porVencer, buscarUsuarios, diaBogota, inicioDeHoy, normalizarTexto } from "./vigencia";
 import { estadoCortesia } from "./cortesia";
 import { dayRangeBogota } from "./dates";
@@ -1026,6 +1027,78 @@ export function registrarHerramientas(server, actor) {
         email: body.email,
         turnosCortados: body.turnosCortados ?? 0,
       });
+    }
+  );
+
+  server.registerTool(
+    "crear_pase_dia",
+    {
+      title: "Crear socio con pase de día",
+      description:
+        "Crea un socio nuevo (sin modalidad, tipo pase de día, waiver pendiente) y le hace el check-in de hoy pagando el día: " +
+        "$20.000 sin zapatos o $30.000 con zapatos. Los datos de contacto son opcionales (se pueden completar después con " +
+        "editar_usuario); sin email se usa uno interno @crashpath.local. Si ya existe alguien con ese nombre, NO crea otro: " +
+        "buscalo con buscar_usuario. Primero llamá sin confirmar para ver la vista previa.",
+      inputSchema: {
+        nombre: z.string().trim().min(2).describe("Nombre completo"),
+        zapatos: z.boolean().optional().describe("true si alquiló pies de gato ($30.000); por defecto false ($20.000)"),
+        email: z.string().trim().optional().describe("Email real, si se tiene"),
+        telefono: z.string().trim().optional().describe("Celular, si se tiene"),
+        confirmar,
+      },
+      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false },
+    },
+    async ({ nombre, zapatos = false, email, telefono, confirmar: ok }) => {
+      const usuarios = await User.find({}, CAMPOS_RESUMEN).lean();
+      const iguales = usuarios.filter((u) => normalizarTexto(u.name) === normalizarTexto(nombre));
+      if (iguales.length) {
+        return error(
+          `Ya existe ${iguales.map((u) => `${u.name} <${u.email}>`).join(", ")}. Usá buscar_usuario y hacer_checkin en vez de crear otro.`
+        );
+      }
+
+      const correo =
+        (email || "").toLowerCase() || `walkin_${Date.now()}_${Math.random().toString(36).slice(2, 10)}@crashpath.local`;
+      if (await User.exists({ email: correo })) return error("Ese email ya está registrado.");
+      if (telefono && (await User.exists({ phone: telefono }))) return error("Ese celular ya está registrado.");
+
+      const monto = zapatos ? 30000 : 20000;
+      const resultado = {
+        socio: nombre,
+        email: email ? correo : "interno (@crashpath.local), a completar",
+        telefono: telefono || "sin celular",
+        entrada: `Pase de día ${zapatos ? "con" : "sin"} zapatos · $${monto.toLocaleString("es-CO")}`,
+        waiver: "pendiente de firma",
+      };
+      if (!ok) return texto({ aviso: AVISO_PREVIA, ...resultado });
+
+      const user = await User.create({
+        name: nombre,
+        email: correo,
+        phone: telefono || undefined,
+        accessType: null,
+        userType: "daypass",
+        waiverStatus: "pending",
+      });
+      await logAudit({
+        action: "USER_CREATE",
+        actor,
+        user,
+        summary: `Usuario creado: ${user.name} (pase de día)`,
+        meta: { accessType: null, esMinor: false, monto: 0, origen: ORIGEN },
+      });
+
+      const { status, body } = await hacerCheckin({
+        query: { _id: user._id },
+        actor,
+        origen: ORIGEN,
+        pase: "dia",
+        zapatos,
+      });
+      if (status >= 400) {
+        return error(`Se creó a ${user.name} (userId ${user._id}) pero el check-in falló: ${body.message || status}`);
+      }
+      return texto({ hecho: "Socio creado y check-in hecho.", userId: String(user._id), ...resultado });
     }
   );
 }
