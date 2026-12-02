@@ -19,6 +19,8 @@
     "corregir-jacome:apply": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/corregir-jacome.mjs --apply",
     "corregir-villamizar": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/corregir-villamizar.mjs",
     "corregir-villamizar:apply": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/corregir-villamizar.mjs --apply",
+    "crear-cesar": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/crear-cesar-orjuela.mjs",
+    "crear-cesar:apply": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/crear-cesar-orjuela.mjs --apply",
     "cortesias:apply": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/otorgar-cortesias.mjs --apply"
   },
   "dependencies": {
