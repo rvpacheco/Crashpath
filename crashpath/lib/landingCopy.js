@@ -55,6 +55,7 @@ export const COPY = {
         desc: "Salidas a roca natural cerca de Bucaramanga. Grupos por nivel, logística incluida. Ideal para visitantes y extranjeros. Guías en español e inglés.",
         meta: "📍 Bucaramanga, Colombia · Sport climbing",
         cta: "ESCRIBIR POR WHATSAPP",
+        ctaPage: "VER LAS SALIDAS",
       },
     },
     prices: {
@@ -157,6 +158,7 @@ export const COPY = {
         desc: "Trips to natural rock near Bucaramanga. Groups by level, logistics included. Ideal for visitors and travelers. Guides in English and Spanish.",
         meta: "📍 Bucaramanga, Colombia · Sport climbing",
         cta: "MESSAGE US ON WHATSAPP",
+        ctaPage: "SEE THE TRIPS",
       },
     },
     prices: {
