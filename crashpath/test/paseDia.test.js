@@ -133,6 +133,26 @@ describe("ajustarCreditos: venta vs corrección", () => {
     expect(h.logAudit.mock.calls[0][0].meta).toMatchObject({ venta: false, monto: 0 });
   });
 
+  it("sumarle créditos a alguien en mensualidad lo pasa a tiquetera", async () => {
+    const u = { ...usuario(), accessType: "mensualidad", mensualidad: { active: true, endDate: new Date("2099-01-01") } };
+    h.state.user = u;
+    const { status, body } = await ajustarCreditos({ userId: "u1", delta: 8, venta: true, actor });
+    expect(status).toBe(200);
+    expect(u.accessType).toBe("ticketera");
+    expect(u.mensualidad.active).toBe(false);
+    expect(u.tiquetera.endDate.getTime()).toBeGreaterThan(Date.now());
+    expect(body.accessType).toBe("ticketera");
+    expect(h.logAudit.mock.calls[0][0].meta).toMatchObject({ from: "mensualidad", to: "ticketera" });
+  });
+
+  it("restarle créditos a alguien en mensualidad NO lo cambia", async () => {
+    const u = { ...usuario(), accessType: "mensualidad", credits: 3, mensualidad: { active: true } };
+    h.state.user = u;
+    await ajustarCreditos({ userId: "u1", delta: -1, actor });
+    expect(u.accessType).toBe("mensualidad");
+    expect(u.mensualidad.active).toBe(true);
+  });
+
   it("una 'venta' que resta créditos no tiene sentido", async () => {
     const { status, body } = await ajustarCreditos({ userId: "u1", delta: -1, venta: true, actor });
     expect(status).toBe(400);
