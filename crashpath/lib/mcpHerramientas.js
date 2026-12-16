@@ -16,6 +16,8 @@ import mongoose from "mongoose";
 import { z } from "zod";
 import User from "../models/User";
 import AuditLog from "../models/AuditLog";
+import Toque from "../models/Toque";
+import { resumirToques } from "./toques";
 import { estadoAcceso, porVencer, buscarUsuarios, diaBogota, inicioDeHoy, normalizarTexto } from "./vigencia";
 import { estadoCortesia } from "./cortesia";
 import { dayRangeBogota } from "./dates";
@@ -777,6 +779,35 @@ export function registrarHerramientas(server, actor) {
       };
       if (!ok) return texto({ aviso: AVISO_PREVIA, ...resultado });
       return texto({ hecho: "Créditos corregidos.", ...resultado });
+    }
+  );
+
+  server.registerTool(
+    "toques_del_sitio",
+    {
+      title: "Toques del sitio web",
+      description:
+        "Cuántas veces se abrió cada página pública (vistas) y cuántas veces se tocó cada botón importante (WhatsApp, " +
+        "Registrar visita, guiadas), por página e idioma, en un rango de días (por defecto los últimos 30). Es un conteo " +
+        "anónimo: no dice quién. 'toquesPorCadaCienVistas' sirve para comparar páginas o idiomas.",
+      inputSchema: {
+        desde: fechaOpcional("Primer día YYYY-MM-DD; por defecto hace 29 días"),
+        hasta: fechaOpcional("Último día YYYY-MM-DD; por defecto hoy"),
+      },
+      annotations: { readOnlyHint: true },
+    },
+    async ({ desde, hasta }) => {
+      const rHasta = rangoDia(hasta);
+      if (!rHasta) return error("Fecha 'hasta' inválida.");
+      const rDesde = desde ? rangoDia(desde) : { start: new Date(rHasta.start.getTime() - 29 * DIA_MS) };
+      if (!rDesde) return error("Fecha 'desde' inválida.");
+      if (rDesde.start > rHasta.end) return error("'desde' es después de 'hasta'.");
+      if (rHasta.end - rDesde.start > 366 * DIA_MS) return error("Máximo un año por consulta.");
+
+      const dDesde = diaBogota(rDesde.start);
+      const dHasta = diaBogota(rHasta.start);
+      const docs = await Toque.find({ dia: { $gte: dDesde, $lte: dHasta } }).lean();
+      return texto({ desde: dDesde, hasta: dHasta, ...resumirToques(docs) });
     }
   );
 

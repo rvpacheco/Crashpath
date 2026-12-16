@@ -469,12 +469,20 @@ export async function ajustarCreditos({ userId, delta, venta = false, actor, ori
   // No permitir saldo negativo
   user.credits = Math.max(0, before + delta);
 
+  // Sumarle créditos a alguien en mensualidad lo pasa a tiquetera: la
+  // mensualidad se apaga (queda como historial) y arranca vigencia nueva.
+  const veniaDeMensualidad = delta > 0 && user.accessType === "mensualidad";
+  if (veniaDeMensualidad) {
+    user.accessType = "ticketera";
+    if (user.mensualidad) user.mensualidad.active = false;
+  }
+
   // Recarga (delta > 0) sobre tiquetera vencida o sin fechas: inicia una
   // vigencia nueva de 60 días. Si la tiquetera está activa, un ajuste NO
   // toca sus fechas (una corrección de +1 no debe regalar 60 días).
   if (delta > 0 && user.accessType === "ticketera") {
     const end = user.tiquetera?.endDate ? new Date(user.tiquetera.endDate) : null;
-    if (!end || end < new Date()) {
+    if (veniaDeMensualidad || !end || end < new Date()) {
       const startDate = new Date();
       user.tiquetera = {
         startDate,
@@ -499,9 +507,12 @@ export async function ajustarCreditos({ userId, delta, venta = false, actor, ori
     user,
     summary: `${esVenta ? `Tiquetera vendida · ${pesos(monto)} · ` : ""}Créditos: ${before} → ${user.credits} (${
       delta >= 0 ? "+" : ""
-    }${delta})${delta > 0 && user.accessType === "ticketera" ? " · cortesía renovada" : ""}`,
+    }${delta})${veniaDeMensualidad ? " · pasó de mensualidad a tiquetera" : ""}${delta > 0 && user.accessType === "ticketera" ? " · cortesía renovada" : ""}`,
     meta: conOrigen(
-      { before, after: user.credits, delta, venta: esVenta, monto, cortesia: user.cortesia?.disponibles ?? 0 },
+      {
+        before, after: user.credits, delta, venta: esVenta, monto, cortesia: user.cortesia?.disponibles ?? 0,
+        ...(veniaDeMensualidad ? { from: "mensualidad", to: "ticketera" } : {}),
+      },
       origen
     ),
   });
@@ -512,6 +523,7 @@ export async function ajustarCreditos({ userId, delta, venta = false, actor, ori
       message: "Créditos ajustados con éxito",
       monto,
       credits: user.credits,
+      accessType: user.accessType,
       tiquetera: user.tiquetera,
       cortesia: recortarCortesia(user.cortesia, opcionesRecorte(actor)),
       auditEvent,

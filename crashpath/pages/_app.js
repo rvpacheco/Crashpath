@@ -1,6 +1,9 @@
+import { useEffect } from 'react';
 import { SessionProvider } from 'next-auth/react';
 import Head from 'next/head';
+import { useRouter } from 'next/router';
 import styled, { createGlobalStyle } from 'styled-components';
+import { escucharToques, medirVista } from '../lib/medir';
 
 const GlobalStyle = createGlobalStyle`
   /* Variables de fuente (los <link> están en _document.js) */
@@ -36,6 +39,22 @@ const BackgroundLogo = styled.div`
 `;
 
 export default function App({ Component, pageProps: { session, ...pageProps } }) {
+  const router = useRouter();
+
+  // Medición anónima de toques y vistas (lib/toques.js). Solo cuenta las
+  // páginas públicas de PAGINAS; el admin y el resto se ignoran solos.
+  useEffect(() => {
+    const quitar = escucharToques();
+    medirVista();
+    const alCambiar = (url) => medirVista(url);
+    router.events.on('routeChangeComplete', alCambiar);
+    return () => {
+      quitar();
+      router.events.off('routeChangeComplete', alCambiar);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   return (
     <SessionProvider session={session}>
       {/*

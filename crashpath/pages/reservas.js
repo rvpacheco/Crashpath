@@ -1074,6 +1074,7 @@ export default function Reservas() {
           <SecondaryBtn
             as="a"
             href={WHATSAPP_URL}
+            data-toque="whatsapp_reservas"
             target="_blank"
             rel="noopener noreferrer"
           >
@@ -1104,6 +1105,7 @@ export default function Reservas() {
               {plan.warn && (
                 <PlanLink
                   href={WHATSAPP_URL}
+                  data-toque="whatsapp_reservas"
                   target="_blank"
                   rel="noopener noreferrer"
                 >
@@ -1127,6 +1129,7 @@ export default function Reservas() {
               <span>Mañanas:</span>
               <a
                 href={WHATSAPP_URL}
+                data-toque="whatsapp_reservas"
                 target="_blank"
                 rel="noopener noreferrer"
                 style={{ textDecoration: "underline", fontWeight: 600 }}
@@ -1151,6 +1154,7 @@ export default function Reservas() {
               <TertiaryBtn
                 as="a"
                 href={WHATSAPP_URL}
+                data-toque="whatsapp_reservas"
                 target="_blank"
                 rel="noopener noreferrer"
               >
@@ -1168,6 +1172,7 @@ export default function Reservas() {
               <TertiaryBtn
                 as="a"
                 href={WHATSAPP_URL}
+                data-toque="whatsapp_reservas"
                 target="_blank"
                 rel="noopener noreferrer"
               >
@@ -1194,6 +1199,7 @@ export default function Reservas() {
               <SecondaryBtn
                 as="a"
                 href={WHATSAPP_URL}
+                data-toque="whatsapp_reservas"
                 target="_blank"
                 rel="noopener noreferrer"
               >

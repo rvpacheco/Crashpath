@@ -1,6 +1,6 @@
 # PROGRESO — Crashpath
 
-Estado entre sesiones. La arquitectura estable va en `CLAUDE.md` (todavía no existe).
+Estado entre sesiones. La arquitectura estable va en `CLAUDE.md`.
 
 **Reglas de este archivo**
 
@@ -18,13 +18,50 @@ Rodolfo pidió (17/10/2026) que lo primero que se le diga al abrir Crashpath sea
 está pendiente, hazlo"**, con el pendiente concreto, no un resumen del archivo. Verificar el
 estado real (sección siguiente) y luego proponer, en este orden:
 
-1. **Página de guiadas en roca**, en español e inglés (ver "Para llenar el muro" §3).
-   Antes de escribirla, preguntarle lo que es suyo: precios de referencia, lugares, niveles,
-   duración, qué incluye.
-2. **Medir los toques** a WhatsApp y a "Registrar visita", por página e idioma (§5). Antes,
-   preguntarle si ya usa alguna analítica.
-3. **Fotos del muro**: preguntar si ya las tomó (§1). Con ellas, optimizar hero, tarjeta
-   vacía de "Cómo entrenas hoy" e imagen de compartir.
+1. **Decidir si se lleva el rediseño al sitio real.** Home (`/estilo`) y guiadas
+   (`/estilo-guiadas`) quedaron listas como propuesta y Rodolfo las aprobó (16/12/2026).
+   Falta que diga "pásalo": portarlas a `components/Landing.js` + `lib/landingCopy.js` y
+   `components/Guiadas.js` + `lib/guiadasCopy.js`, con `publicada: true` y sitemap.
+2. **Confirmar datos** (los pregunté y no respondió): si la vía más dura de Tona es 5.12d (7c)
+   y la de la Mesa 5.14d (9a) o con otra letra; que Tona es caliza (deducido de fotos);
+   tiquetera y mensualidad cuestan igual ($120.000), ¿a propósito?
+3. **Revisar los primeros números de toques** semanas después del deploy (MCP
+   `toques_del_sitio`). La medición está hecha, no desplegada.
+
+**Nada de esto está commiteado**: todo vive sin commitear en la rama local `rediseno` (sale
+de `taller`), incluido trabajo que no es del rediseño (`ajustarCreditos` pasa a tiquetera +
+tests, `CLAUDE.md`, toques, guiadas vieja). Preguntarle a Rodolfo cómo commitear
+(`git status` para la lista).
+
+### Rediseño (rama `rediseno`)
+
+Vibra rock / punk / rap sobre base Mellow. Páginas con noindex: `/estilo` (home),
+`/estilo-guiadas`, `/estilo-sistema` (paleta, fuentes y reglas); `?lang=en` en las dos
+primeras. Piezas comunes en `components/Rediseno.js` (Foto, Barra, BotonWA, PieMarca,
+MapaPie, barra fija de WhatsApp) y CSS común en `lib/estiloRediseno.js` (tokens de contraste
+AA, `.datos`, pie). Fotos en WebP con versión `-m` de celular en `public/rediseno/`.
+
+Decisiones de Rodolfo (16/12/2026):
+- Guiadas: Tona, Mesa de Los Santos (no "La Mojarra") y Boulder (día y noche); precio
+  "se cotiza por WhatsApp"; punto de encuentro el gym o recogida en hotel; en español e
+  inglés; sin fotos de salida, sin edad, sin forma de pago.
+- Grados con las dos escalas: francés primero y YDS / V entre paréntesis (conversión de la
+  tabla de Mountain Project).
+- Home: tarjeta Boulder con su foto (`home/boulder-rodolfo`, encuadre 42%).
+- Logo: barra con el ícono de siempre (salamandra en círculo, `logo-salamandra.png`); pie con
+  la salamandra de líneas con círculo del manual `BRANDING_CRASHPATH.pdf` (pág. 4), en crema,
+  a la derecha del nombre y centrada. Para algo más grande, pedir el SVG/AI al diseñador.
+- Mapa: chico en el pie (por coordenadas, gris oscuro) con "Cómo llegar" a la ficha de Google
+  "Crash Path". Rodolfo rechazó una sección grande de mapa.
+- Agregué la etiqueta "GIMNASIO DE ESCALADA · BUCARAMANGA" en la portada; él había quitado el
+  subtítulo antes y no la objetó, pero puede vetarla.
+
+Al portar: el aviso de Next por cargar Google Fonts en `next/head` se arregla moviéndolas a
+`_document.js`; revisar el peso de las cinco familias; decidir qué pasa con `/reservas`.
+**No mandar a producción sin que lo pida.**
+
+Recordatorios de vencimiento por WhatsApp: Rodolfo decidió (28/11/2026) no hacerlos todavía
+(la API de Meta exige cuenta Business verificada y plantilla aprobada).
 
 Lo que depende de Rodolfo y no se puede adelantar: fotos, ficha de Google Business, dirección.
 
@@ -67,12 +104,10 @@ sitio).
 3. **Página propia de guiadas en roca (ES + EN).** Hoy es una tarjeta con un botón. Debe decir
    qué incluye, nivel, duración, qué llevar, lugares, fotos de salidas y precio de referencia.
    Los datos son de Rodolfo.
-4. **Contacto sin fricción.** En guiadas, WhatsApp como botón principal con el mensaje ya
-   escrito en el idioma de la página. Agregar **dirección y mapa** al landing (hoy solo dice
-   "Bucaramanga"). La dirección ya está en `crashpath/components/LocalBusinessJsonLd.js`;
-   **confirmar con Rodolfo que es la correcta antes de mostrarla**.
-5. **Medir.** Contar los toques a WhatsApp y a "Registrar visita", por página e idioma. Sin
-   esto no se sabe si algo de lo anterior funciona.
+4. **Contacto sin fricción.** Resuelto en la propuesta de rediseño (WhatsApp con mensaje,
+   dirección y mapa en el pie). La ficha de Google existe ("Crash Path") y su pin coincide con
+   la dirección de `LocalBusinessJsonLd.js`.
+5. **Medir.** Hecho en código el 28/11/2026 (`lib/toques.js`), sin commitear ni desplegar.
 6. **`/reservas` sigue solo en español**: los botones "REGISTER A VISIT" de `/en` llevan ahí.
    Rodolfo decidió (17/10/2026) no hacer nada por ahora. Reabrir si Search Console o la
    medición muestran visitas de fuera. Alternativa barata: mandar a WhatsApp desde `/en`.

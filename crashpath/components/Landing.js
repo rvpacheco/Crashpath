@@ -5,6 +5,7 @@ import styled, { createGlobalStyle } from "styled-components";
 import Seo from "./Seo";
 import LocalBusinessJsonLd from "./LocalBusinessJsonLd";
 import { COPY } from "../lib/landingCopy";
+import { GUIADAS } from "../lib/guiadasCopy";
 
 const themes = {
   day: {
@@ -763,13 +764,14 @@ export default function Landing({ lang = "es" }) {
             </HeroLocation>
 
             <HeroPill>
-              <PillPrimary href="/reservas">{c.hero.register}</PillPrimary>
+              <PillPrimary href="/reservas" data-toque="registrar_hero">{c.hero.register}</PillPrimary>
               <PillDivider />
               <PillLink
                 as="a"
                 href={WHATSAPP_URL}
                 target="_blank"
                 rel="noopener noreferrer"
+                data-toque="whatsapp_hero"
               >
                 {c.hero.mornings}
               </PillLink>
@@ -800,7 +802,7 @@ export default function Landing({ lang = "es" }) {
               <ServiceName $t={t}>{c.services.gym.name}</ServiceName>
               <ServiceDesc $t={t}>{c.services.gym.desc}</ServiceDesc>
               <ServiceMeta $t={t}>{c.services.gym.meta}</ServiceMeta>
-              <ServiceCTA href="/reservas" $t={t} $kind="primary">
+              <ServiceCTA href="/reservas" $t={t} $kind="primary" data-toque="registrar_gimnasio">
                 {c.services.gym.cta}
               </ServiceCTA>
             </ServiceBlock>
@@ -824,16 +826,30 @@ export default function Landing({ lang = "es" }) {
               <ServiceName $t={t}>{c.services.guided.name}</ServiceName>
               <ServiceDesc $t={t}>{c.services.guided.desc}</ServiceDesc>
               <ServiceMeta $t={t}>{c.services.guided.meta}</ServiceMeta>
-              <ServiceCTA
-                as="a"
-                href={WHATSAPP_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                $t={t}
-                $kind="primary"
-              >
-                {c.services.guided.cta}
-              </ServiceCTA>
+              {/* Con la página de guiadas publicada, la tarjeta lleva ahí; mientras
+                  tenga datos por llenar, sigue mandando a WhatsApp. */}
+              {GUIADAS.publicada ? (
+                <ServiceCTA
+                  href={GUIADAS[lang].seo.path}
+                  $t={t}
+                  $kind="primary"
+                  data-toque="guiadas_tarjeta"
+                >
+                  {c.services.guided.ctaPage}
+                </ServiceCTA>
+              ) : (
+                <ServiceCTA
+                  as="a"
+                  href={WHATSAPP_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  $t={t}
+                  $kind="primary"
+                  data-toque="whatsapp_guiadas_tarjeta"
+                >
+                  {c.services.guided.cta}
+                </ServiceCTA>
+              )}
             </ServiceBlock>
           </ServiceGrid>
         </SectionInner>
@@ -855,7 +871,7 @@ export default function Landing({ lang = "es" }) {
               </Price>
               <PriceDetail $t={t}>{c.prices.day.detail}</PriceDetail>
               <ServiceMeta $t={t}>{c.prices.day.meta}</ServiceMeta>
-              <ServiceCTA href="/reservas" $t={t} $kind="primary">
+              <ServiceCTA href="/reservas" $t={t} $kind="primary" data-toque="registrar_dia">
                 {c.prices.day.cta}
               </ServiceCTA>
             </ServiceBlock>
@@ -869,7 +885,7 @@ export default function Landing({ lang = "es" }) {
               </Price>
               <PriceDetail $t={t}>{c.prices.pack.detail}</PriceDetail>
               <ServiceMeta $t={t}>{c.prices.pack.meta}</ServiceMeta>
-              <ServiceCTA href="/reservas" $t={t} $kind="ghost">
+              <ServiceCTA href="/reservas" $t={t} $kind="ghost" data-toque="registrar_tiquetera">
                 {c.prices.pack.cta}
               </ServiceCTA>
             </ServiceBlock>
@@ -885,7 +901,7 @@ export default function Landing({ lang = "es" }) {
               </Price>
               <PriceDetail $t={t}>{c.prices.month.detail}</PriceDetail>
               <ServiceMeta $t={t}>{c.prices.month.meta}</ServiceMeta>
-              <ServiceCTA href="/reservas" $t={t} $kind="primary">
+              <ServiceCTA href="/reservas" $t={t} $kind="primary" data-toque="registrar_mensualidad">
                 {c.prices.month.cta}
               </ServiceCTA>
             </ServiceBlock>
@@ -919,7 +935,7 @@ export default function Landing({ lang = "es" }) {
               <HeroActions style={{ marginTop: 14 }}>
                 {/* ServiceCTA y no HeroBtn: el ghost de HeroBtn es texto blanco
                     para ir sobre la foto y en esta tarjeta clara no se lee. */}
-                <ServiceCTA href="/reservas" $t={t} $kind="primary">
+                <ServiceCTA href="/reservas" $t={t} $kind="primary" data-toque="registrar_nosotros">
                   {c.about.register}
                 </ServiceCTA>
                 <ServiceCTA
@@ -929,6 +945,7 @@ export default function Landing({ lang = "es" }) {
                   rel="noopener noreferrer"
                   $t={t}
                   $kind="ghost"
+                  data-toque="whatsapp_nosotros"
                 >
                   {c.about.whatsapp}
                 </ServiceCTA>
@@ -963,6 +980,7 @@ export default function Landing({ lang = "es" }) {
             target="_blank"
             rel="noopener noreferrer"
             $t={t}
+            data-toque="instagram_footer"
           >
             {c.footer.instagram}
           </FooterLink>
@@ -971,6 +989,7 @@ export default function Landing({ lang = "es" }) {
             target="_blank"
             rel="noopener noreferrer"
             $t={t}
+            data-toque="whatsapp_footer"
           >
             {c.footer.whatsapp}
           </FooterLink>
